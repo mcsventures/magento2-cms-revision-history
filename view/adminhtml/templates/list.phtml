@@ -1,0 +1,109 @@
+<?php
+/** @var \Magento\Backend\Block\Template $block */
+/** @var \Magento\Framework\Escaper $escaper */
+/** @var \Mconnect\CmsRevisionHistory\ViewModel\RevisionList $viewModel */
+$viewModel = $block->getData('view_model');
+$fmt = $viewModel->getFormatter();
+$type = $viewModel->getTypeFilter();
+$entityId = $viewModel->getEntityIdFilter();
+$search = $viewModel->getSearch();
+$page = $viewModel->getCurrentPage();
+$lastPage = $viewModel->getLastPage();
+$total = $viewModel->getTotal();
+$rows = $viewModel->getRows();
+?>
+<?php if (!$viewModel->isModuleEnabled()): ?>
+    <div class="message message-warning">
+        <div><?= $escaper->escapeHtml(__('CMS Revision History is disabled. New saves are not recorded. Enable it in Stores > Configuration > M-Connect Media > CMS Revision History.')) ?></div>
+    </div>
+<?php endif; ?>
+<div class="mconnect-rev-filters">
+    <strong><?= $escaper->escapeHtml(__('Show:')) ?></strong>
+    <?php foreach (['' => __('All'), 'cms_page' => __('Pages'), 'cms_block' => __('Blocks')] as $value => $label): ?>
+        <?php $value = (string)$value; ?>
+        <?php if ($type === $value && !$entityId): ?>
+            <strong><?= $escaper->escapeHtml($label) ?></strong>
+        <?php else: ?>
+            <a href="<?= $escaper->escapeUrl($viewModel->getListUrl(['type' => $value, 'entity_id' => 0, 'p' => 1])) ?>"><?= $escaper->escapeHtml($label) ?></a>
+        <?php endif; ?>
+        &nbsp;
+    <?php endforeach; ?>
+    <form method="get" action="<?= $escaper->escapeUrl($viewModel->getSearchFormUrl()) ?>">
+        <?php if ($type !== ''): ?>
+            <input type="hidden" name="type" value="<?= $escaper->escapeHtmlAttr($type) ?>"/>
+        <?php endif; ?>
+        <input type="text" class="admin__control-text" name="q" value="<?= $escaper->escapeHtmlAttr($search) ?>"
+               placeholder="<?= $escaper->escapeHtmlAttr(__('Identifier or title contains')) ?>"/>
+        <button type="submit" class="action-secondary"><span><?= $escaper->escapeHtml(__('Search')) ?></span></button>
+        <?php if ($search !== '' || $entityId): ?>
+            <a href="<?= $escaper->escapeUrl($viewModel->getListUrl(['type' => '', 'entity_id' => 0, 'q' => '', 'p' => 1])) ?>"><?= $escaper->escapeHtml(__('Clear filters')) ?></a>
+        <?php endif; ?>
+    </form>
+    &nbsp;|&nbsp; <?= $escaper->escapeHtml(__('%1 revisions', $total)) ?>
+</div>
+<?php if ($entityId): ?>
+    <p>
+        <?= $escaper->escapeHtml(__('Showing revisions of %1 ID %2.', $fmt->typeLabel($type), $entityId)) ?>
+        <a href="<?= $escaper->escapeUrl($fmt->editUrl($type, $entityId)) ?>"><?= $escaper->escapeHtml(__('Back to the edit page')) ?></a>
+    </p>
+<?php endif; ?>
+<div class="admin__data-grid-wrap">
+    <table class="data-grid">
+        <thead>
+        <tr>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Revision')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Time')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Type')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Item')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Action')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Admin User')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Source')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Note')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('View')) ?></th>
+        </tr>
+        </thead>
+        <tbody>
+        <?php if (!$total): ?>
+            <tr class="data-grid-tr-no-data">
+                <td class="empty-text" colspan="9"><?= $escaper->escapeHtml(__('No revisions recorded yet. Save a CMS page or block to create the first one.')) ?></td>
+            </tr>
+        <?php else: ?>
+            <?php foreach ($rows as $row): ?>
+                <?php
+                $rowType = (string)$row->getData('entity_type');
+                $rowEntityId = (int)$row->getData('entity_id');
+                $revisionId = (int)$row->getData('revision_id');
+                ?>
+                <tr>
+                    <td>#<?= (int)$revisionId ?></td>
+                    <td><?= $escaper->escapeHtml($fmt->formatDate($row->getData('created_at'))) ?></td>
+                    <td><?= $escaper->escapeHtml($fmt->typeLabel($rowType)) ?></td>
+                    <td>
+                        <a href="<?= $escaper->escapeUrl($fmt->itemHistoryUrl($rowType, $rowEntityId)) ?>"><?= $escaper->escapeHtml((string)$row->getData('title')) ?></a><br/>
+                        <code><?= $escaper->escapeHtml((string)$row->getData('identifier')) ?></code>
+                        (<?= $escaper->escapeHtml(__('ID %1', $rowEntityId)) ?>)
+                    </td>
+                    <td><?= $escaper->escapeHtml($fmt->actionLabel((string)$row->getData('action'))) ?></td>
+                    <td><?= $escaper->escapeHtml((string)$row->getData('admin_username')) ?></td>
+                    <td><?= $escaper->escapeHtml((string)$row->getData('source')) ?></td>
+                    <td><?= $escaper->escapeHtml((string)$row->getData('note')) ?></td>
+                    <td><a href="<?= $escaper->escapeUrl($fmt->viewUrl($revisionId)) ?>"><?= $escaper->escapeHtml(__('View')) ?></a></td>
+                </tr>
+            <?php endforeach; ?>
+        <?php endif; ?>
+        </tbody>
+    </table>
+</div>
+<?php if ($lastPage > 1): ?>
+    <div class="admin__data-grid-pager-wrap">
+        <?php if ($page > 1): ?>
+            <a href="<?= $escaper->escapeUrl($viewModel->getListUrl(['p' => 1])) ?>"><?= $escaper->escapeHtml(__('First')) ?></a>
+            &nbsp;<a href="<?= $escaper->escapeUrl($viewModel->getListUrl(['p' => $page - 1])) ?>"><?= $escaper->escapeHtml(__('Previous')) ?></a>
+        <?php endif; ?>
+        &nbsp;<?= $escaper->escapeHtml(__('Page %1 of %2', $page, $lastPage)) ?>&nbsp;
+        <?php if ($page < $lastPage): ?>
+            <a href="<?= $escaper->escapeUrl($viewModel->getListUrl(['p' => $page + 1])) ?>"><?= $escaper->escapeHtml(__('Next')) ?></a>
+            &nbsp;<a href="<?= $escaper->escapeUrl($viewModel->getListUrl(['p' => $lastPage])) ?>"><?= $escaper->escapeHtml(__('Last')) ?></a>
+        <?php endif; ?>
+    </div>
+<?php endif; ?>

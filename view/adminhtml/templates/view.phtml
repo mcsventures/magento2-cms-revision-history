@@ -1,0 +1,142 @@
+<?php
+/** @var \Magento\Backend\Block\Template $block */
+/** @var \Magento\Framework\Escaper $escaper */
+/** @var \Mconnect\CmsRevisionHistory\ViewModel\RevisionView $viewModel */
+$viewModel = $block->getData('view_model');
+$fmt = $viewModel->getFormatter();
+$row = $viewModel->getRow();
+if (!$row) {
+    return;
+}
+$type = $viewModel->getEntityType();
+$entityId = $viewModel->getEntityId();
+$revisionId = $viewModel->getRevisionId();
+$data = $viewModel->getData();
+$compare = $viewModel->getCompareMode();
+$target = $viewModel->getTarget();
+$itemExists = $viewModel->itemExists();
+$isDeleted = (string)$row['action'] === \Mconnect\CmsRevisionHistory\Model\Revision::ACTION_DELETE;
+?>
+<p>
+    <a href="<?= $escaper->escapeUrl($fmt->itemHistoryUrl($type, $entityId)) ?>"><?= $escaper->escapeHtml(__('All revisions of this %1', strtolower($fmt->typeLabel($type)))) ?></a>
+    <?php if ($itemExists): ?>
+        &nbsp;|&nbsp; <a href="<?= $escaper->escapeUrl($fmt->editUrl($type, $entityId)) ?>"><?= $escaper->escapeHtml(__('Edit the current version')) ?></a>
+    <?php endif; ?>
+</p>
+
+<table class="mconnect-rev-facts">
+    <tr><th><?= $escaper->escapeHtml(__('Revision')) ?></th><td>#<?= (int)$revisionId ?></td></tr>
+    <tr><th><?= $escaper->escapeHtml(__('Type')) ?></th><td><?= $escaper->escapeHtml($fmt->typeLabel($type)) ?> (<?= $escaper->escapeHtml(__('ID %1', $entityId)) ?>)</td></tr>
+    <tr><th><?= $escaper->escapeHtml(__('Title')) ?></th><td><?= $escaper->escapeHtml((string)$row['title']) ?></td></tr>
+    <tr><th><?= $escaper->escapeHtml(__('Identifier')) ?></th><td><code><?= $escaper->escapeHtml((string)$row['identifier']) ?></code></td></tr>
+    <tr><th><?= $escaper->escapeHtml(__('Action')) ?></th><td><?= $escaper->escapeHtml($fmt->actionLabel((string)$row['action'])) ?></td></tr>
+    <tr><th><?= $escaper->escapeHtml(__('Time')) ?></th><td><?= $escaper->escapeHtml($fmt->formatDate((string)$row['created_at'])) ?></td></tr>
+    <tr><th><?= $escaper->escapeHtml(__('Admin User')) ?></th><td><?= $escaper->escapeHtml((string)$row['admin_username']) ?></td></tr>
+    <tr><th><?= $escaper->escapeHtml(__('Source')) ?></th><td><?= $escaper->escapeHtml((string)$row['source']) ?></td></tr>
+    <tr><th><?= $escaper->escapeHtml(__('Note')) ?></th><td><?= $escaper->escapeHtml((string)$row['note']) ?></td></tr>
+</table>
+
+<?php if (!$itemExists): ?>
+    <div class="message message-notice">
+        <div><?= $escaper->escapeHtml(__('This %1 no longer exists. You can read and copy the content of this revision below.', strtolower($fmt->typeLabel($type)))) ?></div>
+    </div>
+<?php endif; ?>
+
+<div class="mconnect-rev-section">
+    <strong><?= $escaper->escapeHtml(__('Compare with:')) ?></strong>
+    <?php if ($compare === 'current'): ?>
+        <strong><?= $escaper->escapeHtml(__('Current version')) ?></strong>
+        &nbsp; <a href="<?= $escaper->escapeUrl($fmt->viewUrl($revisionId, 'previous')) ?>"><?= $escaper->escapeHtml(__('Previous revision')) ?></a>
+    <?php else: ?>
+        <a href="<?= $escaper->escapeUrl($fmt->viewUrl($revisionId, 'current')) ?>"><?= $escaper->escapeHtml(__('Current version')) ?></a>
+        &nbsp; <strong><?= $escaper->escapeHtml(__('Previous revision')) ?></strong>
+    <?php endif; ?>
+</div>
+
+<?php if ($target === null): ?>
+    <p><?= $escaper->escapeHtml($compare === 'current'
+            ? __('There is no current version to compare with.')
+            : __('This is the oldest revision kept for this item.')) ?></p>
+<?php else: ?>
+    <?php $changes = $viewModel->getFieldChanges(); ?>
+    <?php $diff = $viewModel->getContentDiff(); ?>
+    <p><?= $escaper->escapeHtml(__('Changes from %1 to %2.', $viewModel->getOldLabel(), $viewModel->getNewLabel())) ?></p>
+    <?php if (!$changes && !$diff): ?>
+        <p><strong><?= $escaper->escapeHtml(__('No differences.')) ?></strong></p>
+    <?php endif; ?>
+
+    <?php if ($changes): ?>
+        <div class="mconnect-rev-section">
+            <h3><?= $escaper->escapeHtml(__('Changed fields')) ?></h3>
+            <div class="admin__data-grid-wrap">
+                <table class="data-grid">
+                    <thead>
+                    <tr>
+                        <th class="data-grid-th"><?= $escaper->escapeHtml(__('Field')) ?></th>
+                        <th class="data-grid-th"><?= $escaper->escapeHtml($viewModel->getOldLabel()) ?></th>
+                        <th class="data-grid-th"><?= $escaper->escapeHtml($viewModel->getNewLabel()) ?></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <?php foreach ($changes as $change): ?>
+                        <tr>
+                            <td><?= $escaper->escapeHtml($change[0]) ?></td>
+                            <td><pre class="mconnect-rev-value"><?= $escaper->escapeHtml($change[2]) ?></pre></td>
+                            <td><pre class="mconnect-rev-value"><?= $escaper->escapeHtml($change[3]) ?></pre></td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    <?php endif; ?>
+
+    <?php if ($diff): ?>
+        <div class="mconnect-rev-section">
+            <h3><?= $escaper->escapeHtml(__('Content')) ?></h3>
+            <p><?= $escaper->escapeHtml(__('Lines starting with - are only in %1, lines starting with + are only in %2. Long lines of HTML are split at each tag.', $viewModel->getOldLabel(), $viewModel->getNewLabel())) ?></p>
+            <table class="mconnect-rev-diff">
+                <tbody>
+                <?php foreach ($diff as $op): ?>
+                    <?php if ($op[0] === '~'): ?>
+                        <tr class="mconnect-rev-fold"><td class="mconnect-rev-sign"></td><td><?= $escaper->escapeHtml(__('%1 unchanged lines', (int)$op[1])) ?></td></tr>
+                    <?php elseif ($op[0] === '+'): ?>
+                        <tr class="mconnect-rev-added"><td class="mconnect-rev-sign">+</td><td><?= $escaper->escapeHtml($op[1]) ?></td></tr>
+                    <?php elseif ($op[0] === '-'): ?>
+                        <tr class="mconnect-rev-removed"><td class="mconnect-rev-sign">-</td><td><?= $escaper->escapeHtml($op[1]) ?></td></tr>
+                    <?php else: ?>
+                        <tr><td class="mconnect-rev-sign"></td><td><?= $escaper->escapeHtml($op[1]) ?></td></tr>
+                    <?php endif; ?>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    <?php endif; ?>
+<?php endif; ?>
+
+<div class="mconnect-rev-section">
+    <h3><?= $escaper->escapeHtml(__('Full content of revision #%1', $revisionId)) ?></h3>
+    <textarea class="mconnect-rev-content admin__control-textarea" readonly="readonly"><?= $escaper->escapeHtml(isset($data['content']) ? (string)$data['content'] : '') ?></textarea>
+</div>
+
+<?php if ($viewModel->canRestore()): ?>
+    <?php $skipped = $viewModel->getSkippedFieldLabels(); ?>
+    <div class="mconnect-rev-section mconnect-rev-restore">
+        <h3><?= $escaper->escapeHtml(__('Restore this revision')) ?></h3>
+        <p><?= $escaper->escapeHtml(__('The current version is saved as a revision first, so you can undo the restore from this history.')) ?></p>
+        <?php if ($skipped): ?>
+            <p><?= $escaper->escapeHtml(__('These fields stay as they are now: %1.', implode(', ', $skipped))) ?></p>
+        <?php endif; ?>
+        <form method="post" action="<?= $escaper->escapeUrl($viewModel->getRestoreUrl()) ?>">
+            <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($viewModel->getFormKey()) ?>"/>
+            <input type="hidden" name="revision_id" value="<?= (int)$revisionId ?>"/>
+            <label>
+                <input type="checkbox" name="confirm" value="1" required="required"/>
+                <?= $escaper->escapeHtml(__('Replace the current version of this %1 with revision #%2.', strtolower($fmt->typeLabel($type)), $revisionId)) ?>
+            </label>
+            <button type="submit" class="action-primary"><span><?= $escaper->escapeHtml(__('Restore Revision #%1', $revisionId)) ?></span></button>
+        </form>
+    </div>
+<?php elseif ($isDeleted): ?>
+    <p><?= $escaper->escapeHtml(__('Deleted revisions cannot be restored. Copy the content above into a new page or block.')) ?></p>
+<?php endif; ?>

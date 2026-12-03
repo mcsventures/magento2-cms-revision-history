@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <mconnect_cms_revision_history>
+            <general>
+                <enabled>1</enabled>
+                <track_pages>1</track_pages>
+                <track_blocks>1</track_blocks>
+                <track_deletes>1</track_deletes>
+            </general>
+            <restore>
+                <enabled>1</enabled>
+            </restore>
+            <retention>
+                <max_revisions>30</max_revisions>
+                <days>0</days>
+            </retention>
+        </mconnect_cms_revision_history>
+    </default>
+</config>

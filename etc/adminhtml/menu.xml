@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
+    <menu>
+        <add id="Mconnect_CmsRevisionHistory::revisions" title="CMS Revision History" translate="title" module="Mconnect_CmsRevisionHistory" sortOrder="35" parent="Magento_Backend::content_elements" action="mconnect_cmsrev/revision/index" resource="Mconnect_CmsRevisionHistory::revisions"/>
+    </menu>
+</config>

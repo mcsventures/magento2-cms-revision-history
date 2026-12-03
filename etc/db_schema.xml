@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="mconnect_cms_revision" resource="default" engine="innodb" comment="M-Connect CMS Page and Block Revisions">
+        <column xsi:type="int" name="revision_id" unsigned="true" nullable="false" identity="true" comment="Revision ID"/>
+        <column xsi:type="varchar" name="entity_type" nullable="false" length="16" default="" comment="cms_page or cms_block"/>
+        <column xsi:type="int" name="entity_id" unsigned="true" nullable="false" identity="false" default="0" comment="Page ID or Block ID"/>
+        <column xsi:type="varchar" name="identifier" nullable="false" length="255" default="" comment="Identifier at the time of the revision"/>
+        <column xsi:type="varchar" name="title" nullable="false" length="255" default="" comment="Title at the time of the revision"/>
+        <column xsi:type="varchar" name="action" nullable="false" length="16" default="save" comment="save, earlier, restore or delete"/>
+        <column xsi:type="longtext" name="snapshot" nullable="true" comment="JSON snapshot of the stored fields"/>
+        <column xsi:type="varchar" name="snapshot_hash" nullable="false" length="64" default="" comment="SHA-256 of the snapshot"/>
+        <column xsi:type="int" name="admin_user_id" unsigned="true" nullable="true" identity="false" comment="Admin User ID"/>
+        <column xsi:type="varchar" name="admin_username" nullable="false" length="255" default="" comment="Admin username or integration"/>
+        <column xsi:type="varchar" name="source" nullable="false" length="32" default="" comment="Magento area of the save"/>
+        <column xsi:type="varchar" name="note" nullable="false" length="255" default="" comment="Note"/>
+        <column xsi:type="timestamp" name="created_at" on_update="false" nullable="false" default="CURRENT_TIMESTAMP" comment="Created At (UTC)"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="revision_id"/>
+        </constraint>
+        <index referenceId="MCONNECT_CMS_REVISION_ENTITY_TYPE_ENTITY_ID_REVISION_ID" indexType="btree">
+            <column name="entity_type"/>
+            <column name="entity_id"/>
+            <column name="revision_id"/>
+        </index>
+        <index referenceId="MCONNECT_CMS_REVISION_IDENTIFIER" indexType="btree">
+            <column name="identifier"/>
+        </index>
+        <index referenceId="MCONNECT_CMS_REVISION_CREATED_AT" indexType="btree">
+            <column name="created_at"/>
+        </index>
+    </table>
+</schema>

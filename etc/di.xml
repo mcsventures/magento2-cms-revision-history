@@ -1,0 +1,49 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <virtualType name="Mconnect\CmsRevisionHistory\Logger\Handler" type="Magento\Framework\Logger\Handler\Base">
+        <arguments>
+            <argument name="fileName" xsi:type="string">/var/log/cms_revision_history.log</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="Mconnect\CmsRevisionHistory\Logger" type="Magento\Framework\Logger\Monolog">
+        <arguments>
+            <argument name="name" xsi:type="string">cms_revision_history</argument>
+            <argument name="handlers" xsi:type="array">
+                <item name="file" xsi:type="object">Mconnect\CmsRevisionHistory\Logger\Handler</item>
+            </argument>
+        </arguments>
+    </virtualType>
+    <type name="Magento\Cms\Model\ResourceModel\Page">
+        <plugin name="mconnect_cms_revision_history_page" type="Mconnect\CmsRevisionHistory\Plugin\PageResourcePlugin" sortOrder="10"/>
+    </type>
+    <type name="Magento\Cms\Model\ResourceModel\Block">
+        <plugin name="mconnect_cms_revision_history_block" type="Mconnect\CmsRevisionHistory\Plugin\BlockResourcePlugin" sortOrder="10"/>
+    </type>
+    <type name="Mconnect\CmsRevisionHistory\Plugin\PageResourcePlugin">
+        <arguments>
+            <argument name="recorder" xsi:type="object">Mconnect\CmsRevisionHistory\Model\Recorder\Proxy</argument>
+            <argument name="logger" xsi:type="object">Mconnect\CmsRevisionHistory\Logger</argument>
+        </arguments>
+    </type>
+    <type name="Mconnect\CmsRevisionHistory\Plugin\BlockResourcePlugin">
+        <arguments>
+            <argument name="recorder" xsi:type="object">Mconnect\CmsRevisionHistory\Model\Recorder\Proxy</argument>
+            <argument name="logger" xsi:type="object">Mconnect\CmsRevisionHistory\Logger</argument>
+        </arguments>
+    </type>
+    <type name="Mconnect\CmsRevisionHistory\Model\Recorder">
+        <arguments>
+            <argument name="userContext" xsi:type="object">Magento\Authorization\Model\UserContextInterface\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="Mconnect\CmsRevisionHistory\Model\Restorer">
+        <arguments>
+            <argument name="logger" xsi:type="object">Mconnect\CmsRevisionHistory\Logger</argument>
+        </arguments>
+    </type>
+    <type name="Mconnect\CmsRevisionHistory\Cron\PurgeRevisions">
+        <arguments>
+            <argument name="logger" xsi:type="object">Mconnect\CmsRevisionHistory\Logger</argument>
+        </arguments>
+    </type>
+</config>
