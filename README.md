@@ -26,22 +26,28 @@ Magento also does not record who changed a page. The `update_time` column in `cm
 Nothing runs on storefront page views. All errors are caught and written to `var/log/cms_revision_history.log`. A database problem in the module never stops a page or block from saving.
 
 <!-- mcm-screenshots:start -->
+## Video guide
+
+[![Cms Revision History for Magento 2 video guide](docs/guide-poster.jpg)](docs/guide.mp4)
+
+Click the image to watch the video guide (MP4).
+
 ## Screenshots
 
-![Cms Revision History for Magento 2: Block edit button](docs/block-edit-button.png)
-*Block edit button*
+![Cms Revision History for Magento 2: Revision History on every block and page](docs/block-edit-button.png)
+*Revision History on every block and page* The block and page edit screens get a Revision History button next to Save, so the history is one click away while you edit.
 
-![Cms Revision History for Magento 2: Revision list](docs/revision-list.png)
-*Revision list*
+![Cms Revision History for Magento 2: Every save, with who made it and when](docs/revision-list.png)
+*Every save, with who made it and when* Each save of a CMS page or block becomes a revision with the admin user, time and source. Earlier version rows keep what was there before the module recorded its first save.
 
-![Cms Revision History for Magento 2: Revision diff](docs/revision-diff.png)
-*Revision diff*
+![Cms Revision History for Magento 2: See exactly what changed](docs/revision-diff.png)
+*See exactly what changed* Open any revision to compare it with the current version. Removed lines are red, added lines are green, and changed fields such as the title are listed above.
 
-![Cms Revision History for Magento 2: Restore confirm](docs/restore-confirm.png)
-*Restore confirm*
+![Cms Revision History for Magento 2: Restore after a confirm](docs/restore-confirm.png)
+*Restore after a confirm* Tick the box and restore to put an old version back. The current version is saved as a revision first, so a restore can be undone too.
 
 ![Cms Revision History for Magento 2: Settings](docs/settings.png)
-*Settings*
+*Settings* Record pages, blocks or both, keep a copy when one is deleted, allow or block restore, and set how many revisions to keep and for how many days.
 
 ![Cms Revision History for Magento 2, step by step](docs/flow.gif)
 
