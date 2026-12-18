@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1 - 2026-12-18
+- Revision list: a search or type filter with no results now says "No revisions match this filter." instead of "No revisions recorded yet".
+- Revision list: the count reads "1 revision" instead of "1 revisions".
+
 ## 1.0.0 - 2026-12-18
 - First release.
 - Records a revision of a CMS page or block on every save that goes through the Magento resource model (admin form, inline edit, mass enable and disable, REST API, custom code), with admin user, Magento area, note and time, in the table `mconnect_cms_revision`.

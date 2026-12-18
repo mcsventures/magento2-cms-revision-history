@@ -39,7 +39,7 @@ $rows = $viewModel->getRows();
             <a href="<?= $escaper->escapeUrl($viewModel->getListUrl(['type' => '', 'entity_id' => 0, 'q' => '', 'p' => 1])) ?>"><?= $escaper->escapeHtml(__('Clear filters')) ?></a>
         <?php endif; ?>
     </form>
-    &nbsp;|&nbsp; <?= $escaper->escapeHtml(__('%1 revisions', $total)) ?>
+    &nbsp;|&nbsp; <?= $escaper->escapeHtml($total === 1 ? __('1 revision') : __('%1 revisions', $total)) ?>
 </div>
 <?php if ($entityId): ?>
     <p>
@@ -65,7 +65,9 @@ $rows = $viewModel->getRows();
         <tbody>
         <?php if (!$total): ?>
             <tr class="data-grid-tr-no-data">
-                <td class="empty-text" colspan="9"><?= $escaper->escapeHtml(__('No revisions recorded yet. Save a CMS page or block to create the first one.')) ?></td>
+                <td class="empty-text" colspan="9"><?= $escaper->escapeHtml(($type !== '' || $search !== '')
+                    ? __('No revisions match this filter.')
+                    : __('No revisions recorded yet. Save a CMS page or block to create the first one.')) ?></td>
             </tr>
         <?php else: ?>
             <?php foreach ($rows as $row): ?>

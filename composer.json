@@ -3,7 +3,7 @@
     "description": "Keeps a revision history of Magento 2 CMS pages and blocks: who changed what and when, a line diff, and a one-click restore of an earlier version.",
     "type": "magento2-module",
     "license": "MIT",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "keywords": ["magento", "magento2", "cms", "revision", "history", "undo"],
     "homepage": "https://www.mconnectmedia.com",
     "require": {
