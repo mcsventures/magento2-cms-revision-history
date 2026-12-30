@@ -59,6 +59,7 @@ Click the image to watch the video guide (MP4).
 - It never restores the deprecated fields `layout_update_xml` and `custom_layout_update_xml`. Magento's `PageRepository` refuses new values for them, so they stay as they are.
 - Design fields (layout, custom theme, custom layout update file, theme dates) are restored only for admins whose role has **Content > Elements > Pages > Save Page > Edit Page Design**. For other admins those fields stay as they are, and the restore form says so.
 - It does not recreate a deleted page or block. It shows the content so you can paste it into a new one.
+- If every store view of a revision was deleted since, the page or block keeps the store views it has now.
 - It does not version widgets, Page Builder templates, product or category descriptions, or images in `pub/media`.
 - On Adobe Commerce with Content Staging it records normal saves, but scheduled updates are not tracked as separate versions. The module is aimed at Magento Open Source.
 - It sends nothing to any outside server.
