@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.2 - 2026-12-31
+- Fixed: restoring a revision made for a store view that was deleted since put the page or block into all store views, so content of one store could show in every store. The page or block now keeps the store views it has. If some of the store views still exist, those are used, as before.
+
 ## 1.0.1 - 2026-12-18
 - Revision list: a search or type filter with no results now says "No revisions match this filter." instead of "No revisions recorded yet".
 - Revision list: the count reads "1 revision" instead of "1 revisions".

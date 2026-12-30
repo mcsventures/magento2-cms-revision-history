@@ -87,7 +87,7 @@ Restore never runs on its own. An admin has to open a revision, tick the confirm
 | | |
 |---|---|
 | Magento | Open Source or Adobe Commerce 2.4.4 or later |
-| Tested on | 2.4.8 and 2.4.9 |
+| Tested on | 2.4.8 and 2.4.9. The changes in 1.0.2: 2.4.8 only |
 | PHP | 7.4 or later (any version your Magento release supports) |
 | Modules | `Magento_Cms`, `Magento_Backend`, `Magento_Ui`, `Magento_User`, `Magento_Authorization`, `Magento_Config`, `Magento_Store` |
 
